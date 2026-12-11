@@ -354,7 +354,8 @@ def make_scatter_plot(proj_data, truth_data, intervals=None, intervals_dict=None
                       hover_text="", ensemble_name=None, ensemble_color=None, ensemble_view=False, line_width=2,
                       connect_gaps=True, color_dict=None, opacity=0.1, palette="turbo", title="", subtitle="",
                       height=1000, theme="plotly_white", notes=None, button=True, button_opt="all", v_lines=None,
-                      h_lines=None, zoom_in_projection=None, specs=None, row_num=None, w_delay=None):
+                      h_lines=None, zoom_in_projection=None, specs=None, row_num=None, w_delay=None,
+                      button_style=None):
     """Create a Scatter Plot
 
     Create one plot for model projection output files. The function allows multiple view: adding truth data, projection
@@ -504,6 +505,8 @@ def make_scatter_plot(proj_data, truth_data, intervals=None, intervals_dict=None
     :parameter w_delay: For the truth data scatter plot, indicate a ending number of weeks to print in mode "markers"
       only . For example, if set to `4`, the last 4 weeks of the time series will be plotted in "markers" mode.
     :type w_delay: int | None
+    :parameter button_style: Style for the button, None by default (follow plotly default style)
+    :type button_style: dict | None
     :return: a plotly.graph_objs.Figure object with model projection data
     """
     # Prerequisite
@@ -662,9 +665,15 @@ def make_scatter_plot(proj_data, truth_data, intervals=None, intervals_dict=None
     if button is True and ensemble_name is not None:
         button = make_ens_button(fig_plot, viz_truth_data=viz_truth_data, truth_legend_name=truth_legend_name,
                                  ensemble_name=ensemble_name, button_name="Ensemble", button_opt=button_opt)
-        fig_plot.update_layout(
-            updatemenus=[dict(active=0, x=1.01, xanchor="left", type="buttons", buttons=button)]
-        )
+        if button_style is None:
+            fig_plot.update_layout(
+                updatemenus=[dict(active=0, x=1.01, xanchor="left", type="buttons", buttons=button)]
+            )
+        else:
+            fig_plot.update_layout(
+                updatemenus=[dict(active=0, x=1.01, xanchor="left",
+                                  type="buttons", buttons=button, **button_style)]
+            )
     # Add vertical lines
     if v_lines is not None:
         for v_name in v_lines:
