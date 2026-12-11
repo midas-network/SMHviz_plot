@@ -45,20 +45,23 @@ def prep_subplot(sub_var, sub_title, x_title, y_title, sort=True, font_size=14, 
     # Sort value
     if sort is True:
         sub_var.sort()
+    len_var = len(sub_var)
+    if specs is not None:
+        len_var = len(sum(specs, []))
     # Row and Columns information
     if row_num is None:
-        if len(sub_var) > 2:
+        if len_var > 2:
             col_num = 2
-            if len(sub_var) % 2 == 0:
-                row_num = len(sub_var) / 2
+            if len_var % 2 == 0:
+                row_num = len_var / 2
             else:
-                row_num = (len(sub_var) + 1) / 2
+                row_num = (len_var + 1) / 2
         else:
             row_num = 1
-            col_num = len(sub_var)
+            col_num = len_var
     else:
         row_num = row_num
-        col_num = round((len(sub_var) / row_num) + 0.4)
+        col_num = round((len_var / row_num) + 0.4)
     # Subplots
     fig = make_subplots(rows=int(row_num), cols=int(col_num), subplot_titles=sub_title, shared_yaxes=share_y,
                         shared_xaxes=share_x, vertical_spacing=subplot_spacing, horizontal_spacing=subplot_spacing,
@@ -67,7 +70,7 @@ def prep_subplot(sub_var, sub_title, x_title, y_title, sort=True, font_size=14, 
     return fig
 
 
-def subplot_row_col(sub_var, var, orientation=None, row_num=None):
+def subplot_row_col(sub_var, var, orientation=None, row_num=None, specs=None):
     """ Returns row and column information
 
     For a subplots Figure, returns the associated row and column information for a specific value for an object
@@ -84,6 +87,9 @@ def subplot_row_col(sub_var, var, orientation=None, row_num=None):
     :parameter row_num: If `row_num` is not None, force a number of rows in the output subplots; the number of column
         is automatically calculated with the length of `sub_var` parameter (`round((len(sub_var) / row_num) + 0.4)`)
     :type row_num: int
+    :parameter specs: Parameter `specs` as in the `plotly.subplots.make_subplots()` function. See
+      plotly.subplots.make_subplots()` documentation for more details. Used only for plot with subplots.
+    :type specs: list | None
     :return: a list with 2 values: [row number, column number] in the subplots
     """
     if row_num is not None:
@@ -94,6 +100,9 @@ def subplot_row_col(sub_var, var, orientation=None, row_num=None):
             orientation = "v"
     if orientation is None:
         scen_order_dict = dict(zip(sub_var, list(range(len(sub_var)))))
+        if specs is not None:
+            if None in sum(specs, [])[:scen_order_dict[var] + 1]:
+                scen_order_dict[var] = scen_order_dict[var] + 1
         if scen_order_dict[var] < 2:
             n_row = 1
         elif scen_order_dict[var] < 4:
@@ -337,7 +346,7 @@ def make_palette_sequential(df, legend_col, palette="turbo"):
     if len(df[legend_col].unique()) > 1:
         palette_list = px.colors.sample_colorscale(palette, len(df[legend_col].unique()))
         for i in range(0, len(palette_list)):
-            palette_list[i] = re.sub("\)", ", 1)", re.sub("rgb", "rgba", palette_list[i]))
+            palette_list[i] = re.sub(r"\)", ", 1)", re.sub("rgb", "rgba", palette_list[i]))
         color_dict = dict(zip(df[legend_col].unique(), palette_list))
     else:
         color_dict = dict(zip(df[legend_col].unique(), ["rgba(0, 0, 255, 1)"]))
