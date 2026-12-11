@@ -1,6 +1,6 @@
 [project]
 name = "SMHviz_plot"
-version = "0.0.1"
+version = "0.0.1.9000"
 authors = [
   { name="Lucie Contamin", email="contamin@pitt.edu" },
 ]
